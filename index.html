@@ -119,7 +119,7 @@
     <!-- FORM -->
     <div class="card pad form-card">
       <h1 id="calcTitle">คำนวณโปรตีนต่อวัน</h1>
-      <p class="sub" id="calcDesc">ปรับหน้าตาอัตโนมัติตามอุปกรณ์: คอม / iPad / มือถือ (แนวตั้ง-แนวนอน)</p>
+      <p class="sub" id="calcDesc"></p>
 
       <form id="form" novalidate aria-describedby="calcDesc">
         <div class="cols" role="group" aria-labelledby="calcTitle">
@@ -161,7 +161,7 @@
           </div>
           <div class="row">
             <label for="meals">จำนวนมื้อต่อวัน</label>
-            <input id="meals" type="number" min="2" max="6" step="1" value="3" inputmode="numeric" enterkeyhint="go">
+            <input id="meals" type="number" min="2" max="6" step="1" value="3" inputmode="numeric" enterkeyhint="go" required>
             <div class="err" id="errMeals"></div>
           </div>
         </div>
@@ -201,14 +201,23 @@
         </div>
       </div>
 
-      <!-- Example menu -->
+      <!-- Example menu + Fruits -->
       <div class="card pad">
         <span class="badge" style="margin-bottom:10px">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           ตัวอย่างเมนูให้ถึงเป้า
         </span>
         <div class="menu" id="foodGrid"></div>
-        <p class="muted mt16">*ค่าประมาณ: อกไก่ 31g/100g, ไข่ 6g/ฟอง, นม 8g/แก้ว (250ml), โยเกิร์ตกรีก 17g/ถ้วย (170g), เต้าหู้แข็ง ~12g/100g, ถั่วดำต้ม ~8g/100g, เวย์ 24g/สกู๊ป</p>
+
+        <h3 class="muted mt16" style="margin:0">ผลไม้แนะนำ (เพิ่มไฟเบอร์/ไมโครนิวเทรียนท์)</h3>
+        <div class="menu mt16" id="fruitGrid"></div>
+
+        <p class="muted mt16">
+          *ค่าประมาณ: อกไก่ 31g/100g, ไข่ 6g/ฟอง, นม 8g/แก้ว (250ml), โยเกิร์ตกรีก 17g/ถ้วย (170g),
+          เต้าหู้แข็ง ~12g/100g, ถั่วดำต้ม ~8g/100g, เวย์ 24g/สกู๊ป |
+          กล้วย (กลาง) ~1.3g, บลูเบอร์รี่ 1 ถ้วย ~1.0g, สตรอว์เบอร์รี่ 1 ถ้วย ~1.0g,
+          องุ่น 1 ถ้วย ~1.0g, ส้ม (กลาง) ~1.2g, อะโวคาโด (กลาง) ~3.0g
+        </p>
       </div>
     </div>
 
@@ -297,6 +306,19 @@
     return items.slice(0,6);
   }
 
+  /* ===== Fruit Builder (requested) ===== */
+  function buildFruitTiles(){
+    const FRUITS = [
+      {icon:'🍌', title:'กล้วย (ลูกกลาง)', protein:1.3, note:'ไฟเบอร์/โพแทสเซียม'},
+      {icon:'🫐', title:'บลูเบอร์รี่ 1 ถ้วย', protein:1.0, note:'สารต้านอนุมูลอิสระ'},
+      {icon:'🍓', title:'สตรอว์เบอร์รี่ 1 ถ้วย', protein:1.0, note:'วิตามินซีสูง'},
+      {icon:'🍇', title:'องุ่น 1 ถ้วย', protein:1.0, note:'คาร์บพร้อมใช้'},
+      {icon:'🍊', title:'ส้ม (ผลกลาง)', protein:1.2, note:'วิตามินซี/น้ำ'},
+      {icon:'🥑', title:'อะโวคาโด (ผลกลาง)', protein:3.0, note:'ไขมันดี/อิ่มนาน'}
+    ];
+    return FRUITS.map(f=>({icon:f.icon, title:f.title, g:`≈ ${f.protein} g โปรตีน · ${f.note}`}));
+  }
+
   /* ===== Calculator ===== */
   function validateNumber(id, {min, max}, label){
     const el = document.getElementById(id);
@@ -356,17 +378,25 @@
     document.getElementById('barLeft').textContent = `ขั้นต่ำ (RDA) ${fmt(rda)} g`;
     document.getElementById('barRight').textContent = `ขอบบนเชิงปฏิบัติ ${fmt(upper)} g`;
 
-    const grid = document.getElementById('foodGrid'); grid.innerHTML='';
+    const foodGrid = document.getElementById('foodGrid'); foodGrid.innerHTML='';
     buildFoodTiles(target).forEach(it=>{
       const d = document.createElement('div');
       d.className='tile';
       d.innerHTML = `<div class="ico">${it.icon}</div><div><b>${it.title}</b><div class="muted">${it.g} โปรตีน</div></div>`;
-      grid.appendChild(d);
+      foodGrid.appendChild(d);
+    });
+
+    const fruitGrid = document.getElementById('fruitGrid'); fruitGrid.innerHTML='';
+    buildFruitTiles().forEach(it=>{
+      const d = document.createElement('div');
+      d.className='tile';
+      d.innerHTML = `<div class="ico">${it.icon}</div><div><b>${it.title}</b><div class="muted">${it.g}</div></div>`;
+      fruitGrid.appendChild(d);
     });
 
     const result = document.getElementById('result');
     result.style.display = 'grid';
-    result.setAttribute('tabindex','-1');    // ให้โฟกัสได้
+    result.setAttribute('tabindex','-1');
     result.focus({preventScroll:true});
     result.scrollIntoView({behavior:'smooth', block:'start'});
 
@@ -399,7 +429,6 @@
         document.getElementById('activity').value = mem.activity;
         document.getElementById('goal').value = mem.goal;
         document.getElementById('meals').value = mem.meals;
-        // คำนวณครั้งแรกให้เลย (ถ้าต้องการเริ่มจากผลเดิม)
         calc();
       }
     }catch(e){ /* ignore */ }
